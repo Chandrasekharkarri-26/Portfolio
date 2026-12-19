@@ -1,83 +1,168 @@
-// ===================== PARTICLES.JS INITIALIZATION =====================
-if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) particlesJS('particles-js', {
-  particles: {
-    number: {
-      value: window.innerWidth < 768 ? 35 : 70,
-      density: {
-        enable: true,
-        value_area: 800
+// ===================== NEURAL NETWORK BACKGROUND =====================
+// Layered neuron columns with synapse lines and travelling spike pulses,
+// echoing the SNN ECG classifier. Canvas-based, pauses when tab is hidden.
+(function neuralBackground() {
+  const host = document.getElementById('particles-js');
+  if (!host) return;
+
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  host.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COLORS = ['0, 217, 255', '124, 92, 255', '46, 230, 168'];
+  let W = 0, H = 0, dpr = 1;
+  let nodes = [], links = [], pulses = [];
+  let mouse = { x: -9999, y: -9999 };
+  let raf = null, lastSpawn = 0;
+
+  function build() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Neuron layers across the screen, like an MLP architecture diagram
+    const mobile = W < 768;
+    const layerCounts = mobile ? [5, 7, 6, 4] : [6, 9, 8, 6, 4];
+    const layers = layerCounts.length;
+    nodes = [];
+    layerCounts.forEach((count, li) => {
+      const x = (W / (layers + 1)) * (li + 1);
+      for (let i = 0; i < count; i++) {
+        const y = (H / (count + 1)) * (i + 1);
+        nodes.push({
+          layer: li,
+          bx: x + (Math.random() - 0.5) * 70,
+          by: y + (Math.random() - 0.5) * 60,
+          x: 0, y: 0,
+          r: 1.8 + Math.random() * 2.4,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.25 + Math.random() * 0.5,
+          drift: 10 + Math.random() * 16,
+          color: COLORS[li % COLORS.length],
+          glow: 0
+        });
       }
-    },
-    color: {
-      value: '#00d9ff'
-    },
-    shape: {
-      type: 'circle'
-    },
-    opacity: {
-      value: 0.5,
-      random: true,
-      anim: {
-        enable: true,
-        speed: 1,
-        opacity_min: 0.1,
-        sync: false
-      }
-    },
-    size: {
-      value: 3,
-      random: true,
-      anim: {
-        enable: false
-      }
-    },
-    line_linked: {
-      enable: true,
-      distance: 150,
-      color: '#00d9ff',
-      opacity: 0.4,
-      width: 1
-    },
-    move: {
-      enable: true,
-      speed: 2,
-      direction: 'none',
-      random: false,
-      straight: false,
-      out_mode: 'out',
-      bounce: false,
-      attract: {
-        enable: false
-      }
-    }
-  },
-  interactivity: {
-    detect_on: 'canvas',
-    events: {
-      onhover: {
-        enable: true,
-        mode: 'grab'
-      },
-      onclick: {
-        enable: true,
-        mode: 'push'
-      },
-      resize: true
-    },
-    modes: {
-      grab: {
-        distance: 140,
-        line_linked: {
-          opacity: 1
-        }
-      },
-      push: {
-        particles_nb: 4
-      }
-    }
-  },
-  retina_detect: true
-});
+    });
+
+    // Synapses: connect each neuron to its nearest neighbours in the next layer
+    links = [];
+    nodes.forEach((a) => {
+      const next = nodes
+        .filter((b) => b.layer === a.layer + 1)
+        .sort((p, q) => Math.abs(p.by - a.by) - Math.abs(q.by - a.by))
+        .slice(0, mobile ? 2 : 3);
+      next.forEach((b) => links.push({ a, b }));
+    });
+    pulses = [];
+  }
+
+  function spawnPulse(now) {
+    if (now - lastSpawn < 420 || pulses.length > 14 || !links.length) return;
+    lastSpawn = now;
+    const link = links[Math.floor(Math.random() * links.length)];
+    pulses.push({ link, t: 0, speed: 0.006 + Math.random() * 0.01 });
+  }
+
+  function frame(now) {
+    ctx.clearRect(0, 0, W, H);
+    const t = now * 0.001;
+
+    nodes.forEach((n) => {
+      n.x = n.bx + Math.cos(t * n.speed + n.phase) * n.drift;
+      n.y = n.by + Math.sin(t * n.speed * 0.85 + n.phase) * n.drift;
+      const dx = n.x - mouse.x, dy = n.y - mouse.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 170) n.glow = Math.max(n.glow, 1 - dist / 170);
+      n.glow *= 0.96;
+    });
+
+    // Synapse lines
+    links.forEach(({ a, b }) => {
+      const energy = Math.max(a.glow, b.glow);
+      ctx.strokeStyle = 'rgba(' + a.color + ', ' + (0.07 + energy * 0.35) + ')';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    });
+
+    // Travelling spikes
+    spawnPulse(now);
+    pulses = pulses.filter((p) => p.t <= 1);
+    pulses.forEach((p) => {
+      p.t += p.speed;
+      const { a, b } = p.link;
+      const x = a.x + (b.x - a.x) * p.t;
+      const y = a.y + (b.y - a.y) * p.t;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, 9);
+      grad.addColorStop(0, 'rgba(190, 245, 255, 0.95)');
+      grad.addColorStop(0.35, 'rgba(' + a.color + ', 0.55)');
+      grad.addColorStop(1, 'rgba(' + a.color + ', 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(x, y, 9, 0, Math.PI * 2);
+      ctx.fill();
+      if (p.t >= 1) b.glow = 1;
+    });
+
+    // Neurons
+    nodes.forEach((n) => {
+      const pulse = 0.72 + 0.28 * Math.sin(t * 1.6 + n.phase);
+      const r = n.r * pulse + n.glow * 2.2;
+      const halo = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 5);
+      halo.addColorStop(0, 'rgba(' + n.color + ', ' + (0.32 + n.glow * 0.5) + ')');
+      halo.addColorStop(1, 'rgba(' + n.color + ', 0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r * 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(' + n.color + ', ' + (0.75 + n.glow * 0.25) + ')';
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(240, 252, 255, 0.9)';
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, Math.max(0.7, r * 0.38), 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    raf = requestAnimationFrame(frame);
+  }
+
+  function start() {
+    if (raf === null && !document.hidden) raf = requestAnimationFrame(frame);
+  }
+  function stop() {
+    if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+  }
+
+  build();
+  if (reduced) {
+    frame(0);
+    stop();
+  } else {
+    start();
+  }
+
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { build(); if (reduced) { frame(0); stop(); } }, 180);
+  });
+  window.addEventListener('pointermove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+  window.addEventListener('pointerleave', () => { mouse.x = -9999; mouse.y = -9999; });
+  document.addEventListener('visibilitychange', () => { document.hidden ? stop() : start(); });
+})();
 
 // ===================== AOS INITIALIZATION =====================
 AOS.init({
