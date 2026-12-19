@@ -1,8 +1,8 @@
 // ===================== PARTICLES.JS INITIALIZATION =====================
-particlesJS('particles-js', {
+if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) particlesJS('particles-js', {
   particles: {
     number: {
-      value: 80,
+      value: window.innerWidth < 768 ? 35 : 70,
       density: {
         enable: true,
         value_area: 800
@@ -93,11 +93,11 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!typingElement) return;
 
   const texts = [
+    'Physical Design Engineer',
     'VLSI Engineer',
     'FPGA Developer',
     'RISC-V Architect',
-    'GPU Programmer',
-    'SoC Designer'
+    'Neuromorphic ASIC Designer'
   ];
 
   let textIndex = 0;
@@ -178,8 +178,9 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!hamburger) return;
 
   hamburger.addEventListener('click', function () {
-    navMenu.classList.toggle('active');
-    hamburger.classList.toggle('active');
+    const open = navMenu.classList.toggle('active');
+    hamburger.classList.toggle('active', open);
+    hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
   });
 
   // Close menu when link is clicked
@@ -293,11 +294,12 @@ function animateCounters() {
     if (isNaN(numericValue)) return;
 
     const increment = numericValue / (speed / 16);
+    const decimals = (finalValue.split('.')[1] || '').length;
 
     function updateCounter() {
       currentValue += increment;
       if (currentValue < numericValue) {
-        card.textContent = currentValue.toFixed(2);
+        card.textContent = currentValue.toFixed(decimals);
         requestAnimationFrame(updateCounter);
       } else {
         card.textContent = finalValue;
