@@ -52,12 +52,11 @@
       <div class="hero-content">
         <div class="hero-text" data-aos="fade-up">
           <img src="images/image.png" alt="Karri Chandra Sekhar" class="profile-img">
-          <h1 class="hero-title">
-            <span class="typing-text"></span>
-          </h1>
+          <h1 class="hero-title">Karri Chandra Sekhar</h1>
+          <p class="hero-role"><span class="typing-text"></span></p>
           <p class="hero-subtitle">B.Tech ECE | IIT Bhubaneswar</p>
           <p class="hero-description">
-            Designing next-generation digital systems with expertise in VLSI, FPGA, RISC-V architecture, and GPU programming
+            Designing energy-efficient digital systems, from an SNN ECG classifier taken to GDSII to RISC-V processors and FPGA SoCs
           </p>
           <div class="hero-buttons">
             <a href="#contact" class="btn btn-primary">
@@ -66,7 +65,7 @@
             <a href="#projects" class="btn btn-secondary">
               <i class="fas fa-project-diagram"></i> View Projects
             </a>
-            <a href="assets/resume.pdf" class="btn btn-secondary" download>
+            <a href="assets/resume.pdf" class="btn btn-secondary" download="Karri_Chandra_Sekhar_Resume.pdf">
               <i class="fas fa-download"></i> Resume
             </a>
           </div>
@@ -98,9 +97,11 @@
             and <strong>SoC integration</strong>.
           </p>
           <p>
-            I have hands-on experience with <strong>Verilog, SystemVerilog, CUDA</strong> programming, and multiple FPGA boards
-            including <strong>Basys3, ZedBoard, PYNQ-Z2, and ZCU104</strong>. Currently learning <strong>SystemVerilog, UVM,
-            and Physical Design (RTL-to-GDSII)</strong>.
+            My B.Tech project is an <strong>energy-efficient SNN-based ECG classifier</strong> taken from MIT-BIH data
+            through PyTorch training and Verilog RTL to a <strong>45 nm GDSII layout</strong>, achieving
+            <strong>95.58% accuracy at 0.22 &micro;J per beat</strong>. I also have hands-on experience with
+            <strong>Verilog, SystemVerilog and CUDA</strong>, and FPGA boards including
+            <strong>Basys3, ZedBoard, PYNQ-Z2 and ZCU104</strong>.
           </p>
           <p>
             My passion lies in designing efficient digital systems—from processor architectures to complete SoC implementations.
@@ -113,7 +114,7 @@
             <p>CGPA</p>
           </div>
           <div class="stat-card">
-            <h3>7+</h3>
+            <h3>12</h3>
             <p>Major Projects</p>
           </div>
           <div class="stat-card">
@@ -228,7 +229,7 @@
           <div class="timeline-content">
             <h3>Sasi Educational Institute, Velivennu</h3>
             <p class="date"><i class="fas fa-calendar"></i> 2019 – 2021</p>
-            <p class="degree">State Board (Upto Class 10)</p>
+            <p class="degree">State Board (Up to Class 10)</p>
             <p class="details">Score: 599/600</p>
           </div>
         </div>
@@ -303,6 +304,29 @@
     <div class="container">
       <h2 class="section-title" data-aos="fade-up">Featured Projects</h2>
       <div class="projects-grid">
+
+        <div class="project-card" data-aos="zoom-in">
+          <div class="project-header">
+            <h3>Energy-Efficient SNN ECG Classifier (B.Tech Project)</h3>
+            <p class="project-date"><i class="fas fa-calendar"></i> 2026</p>
+          </div>
+          <p class="project-description">
+            Designed a spike-driven spiking neural network (271 LIF neurons) that classifies ECG heartbeats into
+            five AAMI classes, from MIT-BIH data and level-crossing spike encoding through PyTorch training,
+            pruning and BL-DSMA compressed weight storage to Verilog RTL. Verified bit-exactly against the software
+            model on 20,139 test beats (95.58% accuracy, 0 mismatches) and taken through Cadence Genus synthesis
+            and Innovus physical design to a 45 nm GDSII layout with 0 DRC, at 358 &micro;s and 0.22 &micro;J per beat.
+            Also scaled to a 2-channel version classifying two ECG streams on one chip.
+          </p>
+          <div class="project-tags">
+            <span class="tag">SNN</span>
+            <span class="tag">Verilog</span>
+            <span class="tag">RTL-to-GDSII</span>
+            <span class="tag">Cadence Genus</span>
+            <span class="tag">Innovus</span>
+            <span class="tag">PyTorch</span>
+          </div>
+        </div>
 
         <div class="project-card" data-aos="zoom-in">
           <div class="project-header">

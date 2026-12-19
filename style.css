@@ -203,6 +203,19 @@ body {
   text-shadow: 0 0 30px rgba(0, 217, 255, 0.2);
 }
 
+.hero-role {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  font-weight: 700;
+  color: var(--accent);
+  min-height: 2.6rem;
+  margin-bottom: 0.5rem;
+  line-height: 1.3;
+}
+
+.hero-role .typing-text {
+  font-size: inherit;
+}
+
 .typing-text {
   font-size: clamp(2.5rem, 8vw, 4.5rem);
   font-weight: 800;
@@ -798,6 +811,8 @@ section {
   font-size: 0.95rem;
   margin-bottom: 0.5rem;
   transition: var(--transition);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .contact-card a:hover {
